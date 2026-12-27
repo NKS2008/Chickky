@@ -77,6 +77,9 @@ export default function Home() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [month, setMonth] = useState("all");
+  const [selectedYear, setSelectedYear] = useState(
+    new Date().getFullYear()
+  );
   const [search, setSearch] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -300,22 +303,31 @@ export default function Home() {
   const total = filtered.reduce((s, x) => s + Number(x.amount), 0);
   const average = filtered.length ? total / filtered.length : 0;
 
-  const monthly = useMemo(() => {
-    const year = new Date().getFullYear();
+ const availableYears = useMemo(() => {
+  const years = expenses.map(e =>
+    Number(e.expense_date.slice(0, 4))
+  );
 
-    return Array.from({ length: 12 }, (_, i) => {
-      const key = `${year}-${String(i + 1).padStart(2, "0")}`;
+  return [...new Set([
+    new Date().getFullYear(),
+    ...years
+  ])].sort((a, b) => b - a);
+}, [expenses]);
 
-      return {
-        month: new Date(year, i, 1).toLocaleString("en-IN", {
-          month: "short"
-        }),
-        total: expenses
-          .filter((e) => e.expense_date.startsWith(key))
-          .reduce((s, e) => s + Number(e.amount), 0)
-      };
-    });
-  }, [expenses]);
+const monthly = useMemo(() => {
+  return Array.from({ length: 12 }, (_, i) => {
+    const key = `${selectedYear}-${String(i + 1).padStart(2, "0")}`;
+
+    return {
+      month: new Date(selectedYear, i, 1).toLocaleString("en-IN", {
+        month: "short"
+      }),
+      total: expenses
+        .filter(e => e.expense_date.startsWith(key))
+        .reduce((s, e) => s + Number(e.amount), 0)
+    };
+  });
+}, [expenses, selectedYear]);
 
   const byCategory = useMemo(() => {
     const sums = new Map<string, number>();
@@ -560,15 +572,37 @@ export default function Home() {
 
       <section className="charts-grid">
         <div className="panel chart-panel">
-          <div className="panel-heading">
-            <div>
-              <h2>
-                <ChartNoAxesCombined size={19} />
-                Monthly spending
-              </h2>
-              <p>All expenses grouped by month · current year</p>
-            </div>
-          </div>
+          
+<div className="panel-heading">
+  <div>
+    <h2>
+      <ChartNoAxesCombined size={19} />
+      Monthly spending
+    </h2>
+    <p>All expenses grouped by month · {selectedYear}</p>
+  </div>
+
+  <select
+    value={selectedYear}
+    onChange={(e) => setSelectedYear(Number(e.target.value))}
+    style={{
+      padding: "10px 14px",
+      borderRadius: "9px",
+      border: "1px solid #e8dfc8",
+      background: "#fffdf6",
+      color: "#59401f",
+      fontWeight: 600,
+      cursor: "pointer"
+    }}
+  >
+    {availableYears.map((year) => (
+      <option key={year} value={year}>
+        {year}
+      </option>
+    ))}
+  </select>
+</div>
+
 
           <div className="chart-area">
             <ResponsiveContainer width="100%" height="100%">
