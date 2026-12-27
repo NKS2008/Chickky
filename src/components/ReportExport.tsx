@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import { X } from "lucide-react";
 import type { Expense } from "@/lib/types";
 
 export default function ReportExport({
@@ -111,10 +112,7 @@ export default function ReportExport({
       "Expense Details"
     );
 
-    XLSX.writeFile(
-      workbook,
-      `${fileName}.xlsx`
-    );
+    XLSX.writeFile(workbook, `${fileName}.xlsx`);
   }
 
   // CSV DOWNLOAD
@@ -123,9 +121,8 @@ export default function ReportExport({
 
     const headers = Object.keys(rows[0]);
 
-    const escapeCSV = (value: unknown) => {
-      return `"${String(value ?? "").replace(/"/g, '""')}"`;
-    };
+    const escapeCSV = (value: unknown) =>
+      `"${String(value ?? "").replace(/"/g, '""')}"`;
 
     const csv = [
       headers.map(escapeCSV).join(","),
@@ -169,12 +166,10 @@ export default function ReportExport({
     doc.setTextColor(75, 52, 20);
     doc.setFontSize(23);
     doc.setFont("helvetica", "bold");
-
     doc.text("CHICKKY", 14, 16);
 
     doc.setFontSize(10);
     doc.setFont("helvetica", "normal");
-
     doc.text(
       "FAMILY POULTRY FARM - EXPENSE REPORT",
       14,
@@ -207,7 +202,6 @@ export default function ReportExport({
 
     autoTable(doc, {
       startY: 61,
-
       head: [[
         "Date",
         "Batch / Shed",
@@ -272,9 +266,15 @@ export default function ReportExport({
     doc.save(`${fileName}.pdf`);
   }
 
+  const closePopup = () => {
+    setOpen(false);
+    setError("");
+  };
+
   return (
     <div style={{ position: "relative" }}>
 
+      {/* DOWNLOAD REPORT BUTTON */}
       <button
         type="button"
         className="subtle-btn"
@@ -292,143 +292,227 @@ export default function ReportExport({
         ↓ Download Reports
       </button>
 
+      {/* REPORT POPUP */}
       {open && (
-        <div
-          style={{
-            position: "absolute",
-            right: 0,
-            top: "50px",
-            zIndex: 100,
-            width: "290px",
-            background: "#fffdf6",
-            border: "1px solid #eee4ca",
-            borderRadius: "15px",
-            padding: "18px",
-            boxShadow: "0 10px 35px #49351f25",
-          }}
-        >
-          <h3 style={{ color: "#59401f", margin: "0 0 5px" }}>
-            🐥 Expense Reports
-          </h3>
-
-          <p style={{ fontSize: "12px", color: "#8a7659" }}>
-            Download your farm expenses.
-          </p>
-
-          <label style={{ display: "block", marginTop: "15px" }}>
-            <span style={{ fontSize: "13px" }}>From date</span>
-
-            <input
-              type="date"
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-              style={{
-                display: "block",
-                width: "100%",
-                padding: "9px",
-                marginTop: "5px",
-                border: "1px solid #e8dfc8",
-                borderRadius: "8px",
-              }}
-            />
-          </label>
-
-          <label style={{ display: "block", marginTop: "12px" }}>
-            <span style={{ fontSize: "13px" }}>To date</span>
-
-            <input
-              type="date"
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-              style={{
-                display: "block",
-                width: "100%",
-                padding: "9px",
-                marginTop: "5px",
-                border: "1px solid #e8dfc8",
-                borderRadius: "8px",
-              }}
-            />
-          </label>
+        <>
+          {/* OUTSIDE CLICK AREA */}
+          <div
+            onClick={closePopup}
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 99,
+            }}
+          />
 
           <div
             style={{
+              position: "absolute",
+              right: 0,
+              top: "50px",
+              zIndex: 100,
+              width: "290px",
+              maxWidth: "calc(100vw - 30px)",
+              background: "#fffdf6",
+              border: "1px solid #eee4ca",
+              borderRadius: "15px",
+              padding: "18px",
+              boxShadow: "0 10px 35px #49351f25",
+            }}
+          >
+            {/* TITLE AND CLOSE BUTTON */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: "8px",
+                marginBottom: "5px",
+              }}
+            >
+              <h3 style={{
+                color: "#59401f",
+                margin: 0,
+                fontSize: "19px",
+              }}>
+                🐥 Expense Reports
+              </h3>
+
+              <button
+                type="button"
+                onClick={closePopup}
+                title="Close reports"
+                aria-label="Close reports"
+                style={{
+                  border: "none",
+                  background: "#fff1d2",
+                  color: "#795719",
+                  borderRadius: "50%",
+                  width: "32px",
+                  height: "32px",
+                  minWidth: "32px",
+                  fontSize: "20px",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <p style={{
+              fontSize: "12px",
+              color: "#8a7659",
+              marginTop: "8px",
+            }}>
+              Download your farm expenses.
+            </p>
+
+            {/* FROM DATE */}
+            <label style={{
+              display: "block",
+              marginTop: "15px",
+            }}>
+              <span style={{ fontSize: "13px" }}>
+                From date
+              </span>
+
+              <input
+                type="date"
+                value={from}
+                onChange={(e) => {
+                  setFrom(e.target.value);
+                  setError("");
+                }}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  padding: "9px",
+                  marginTop: "5px",
+                  border: "1px solid #e8dfc8",
+                  borderRadius: "8px",
+                  boxSizing: "border-box",
+                }}
+              />
+            </label>
+
+            {/* TO DATE */}
+            <label style={{
+              display: "block",
+              marginTop: "12px",
+            }}>
+              <span style={{ fontSize: "13px" }}>
+                To date
+              </span>
+
+              <input
+                type="date"
+                value={to}
+                onChange={(e) => {
+                  setTo(e.target.value);
+                  setError("");
+                }}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  padding: "9px",
+                  marginTop: "5px",
+                  border: "1px solid #e8dfc8",
+                  borderRadius: "8px",
+                  boxSizing: "border-box",
+                }}
+              />
+            </label>
+
+            {/* EXPENSE SUMMARY */}
+            <div style={{
               background: "#fff5d9",
               padding: "12px",
               borderRadius: "9px",
               marginTop: "15px",
               fontSize: "13px",
               color: "#72501c",
-            }}
-          >
-            <strong>{records.length} transactions</strong>
-
-            <div style={{ marginTop: "5px" }}>
-              Total: ₹{total.toLocaleString("en-IN")}
-            </div>
-          </div>
-
-          {error && (
-            <p style={{
-              color: "#b64c3d",
-              fontSize: "12px",
-              marginTop: "10px",
             }}>
-              {error}
-            </p>
-          )}
+              <strong>
+                {records.length} transactions
+              </strong>
 
-          <button
-            type="button"
-            onClick={downloadExcel}
-            style={downloadButton("#e4f1df", "#416c38")}
-          >
-            📗 Download Excel (.xlsx)
-          </button>
+              <div style={{ marginTop: "5px" }}>
+                Total: ₹{total.toLocaleString("en-IN")}
+              </div>
+            </div>
 
-          <button
-            type="button"
-            onClick={downloadPDF}
-            style={downloadButton("#f9e2dc", "#a64d3d")}
-          >
-            📕 Download PDF (.pdf)
-          </button>
+            {error && (
+              <p style={{
+                color: "#b64c3d",
+                fontSize: "12px",
+                marginTop: "10px",
+              }}>
+                {error}
+              </p>
+            )}
 
-          <button
-            type="button"
-            onClick={downloadCSV}
-            style={downloadButton("#e2eafa", "#42618f")}
-          >
-            📘 Download CSV (.csv)
-          </button>
+            {/* EXCEL */}
+            <button
+              type="button"
+              onClick={downloadExcel}
+              style={downloadButton("#e4f1df", "#416c38")}
+            >
+              📗 Download Excel (.xlsx)
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setFrom("");
-              setTo("");
-              setError("");
-            }}
-            style={{
-              width: "100%",
-              padding: "9px",
-              marginTop: "10px",
-              background: "transparent",
-              border: "1px solid #eee4ca",
-              borderRadius: "8px",
-              cursor: "pointer",
-              color: "#806c4d",
-            }}
-          >
-            Clear dates
-          </button>
-        </div>
+            {/* PDF */}
+            <button
+              type="button"
+              onClick={downloadPDF}
+              style={downloadButton("#f9e2dc", "#a64d3d")}
+            >
+              📕 Download PDF (.pdf)
+            </button>
+
+            {/* CSV */}
+            <button
+              type="button"
+              onClick={downloadCSV}
+              style={downloadButton("#e2eafa", "#42618f")}
+            >
+              📘 Download CSV (.csv)
+            </button>
+
+            {/* CLEAR DATES */}
+            <button
+              type="button"
+              onClick={() => {
+                setFrom("");
+                setTo("");
+                setError("");
+              }}
+              style={{
+                width: "100%",
+                padding: "9px",
+                marginTop: "10px",
+                background: "transparent",
+                border: "1px solid #eee4ca",
+                borderRadius: "8px",
+                cursor: "pointer",
+                color: "#806c4d",
+              }}
+            >
+              Clear dates
+            </button>
+          </div>
+        </>
       )}
     </div>
   );
 }
 
-function downloadButton(background: string, color: string) {
+function downloadButton(
+  background: string,
+  color: string
+) {
   return {
     width: "100%",
     padding: "11px",
