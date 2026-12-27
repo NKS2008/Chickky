@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
-import { X } from "lucide-react";
 import type { Expense } from "@/lib/types";
 
 export default function ReportExport({
@@ -61,7 +60,7 @@ export default function ReportExport({
     return true;
   }
 
-  // EXCEL DOWNLOAD
+  // EXCEL REPORT
   function downloadExcel() {
     if (!validateDates()) return;
 
@@ -115,7 +114,7 @@ export default function ReportExport({
     XLSX.writeFile(workbook, `${fileName}.xlsx`);
   }
 
-  // CSV DOWNLOAD
+  // CSV REPORT
   function downloadCSV() {
     if (!validateDates()) return;
 
@@ -150,7 +149,7 @@ export default function ReportExport({
     URL.revokeObjectURL(url);
   }
 
-  // PDF DOWNLOAD
+  // PDF REPORT
   function downloadPDF() {
     if (!validateDates()) return;
 
@@ -202,6 +201,7 @@ export default function ReportExport({
 
     autoTable(doc, {
       startY: 61,
+
       head: [[
         "Date",
         "Batch / Shed",
@@ -266,15 +266,15 @@ export default function ReportExport({
     doc.save(`${fileName}.pdf`);
   }
 
-  const closePopup = () => {
+  function closePopup() {
     setOpen(false);
     setError("");
-  };
+  }
 
   return (
     <div style={{ position: "relative" }}>
 
-      {/* DOWNLOAD REPORT BUTTON */}
+      {/* MAIN BUTTON */}
       <button
         type="button"
         className="subtle-btn"
@@ -292,10 +292,9 @@ export default function ReportExport({
         ↓ Download Reports
       </button>
 
-      {/* REPORT POPUP */}
       {open && (
         <>
-          {/* OUTSIDE CLICK AREA */}
+          {/* CLICK OUTSIDE TO CLOSE */}
           <div
             onClick={closePopup}
             style={{
@@ -305,6 +304,7 @@ export default function ReportExport({
             }}
           />
 
+          {/* REPORT POPUP */}
           <div
             style={{
               position: "absolute",
@@ -318,63 +318,75 @@ export default function ReportExport({
               borderRadius: "15px",
               padding: "18px",
               boxShadow: "0 10px 35px #49351f25",
+              boxSizing: "border-box",
             }}
           >
-            {/* TITLE AND CLOSE BUTTON */}
+
+            {/* HEADING WITH VISIBLE CLOSE BUTTON */}
             <div
               style={{
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                width: "100%",
                 gap: "8px",
-                marginBottom: "5px",
               }}
             >
-              <h3 style={{
-                color: "#59401f",
-                margin: 0,
-                fontSize: "19px",
-              }}>
+              <h3
+                style={{
+                  color: "#59401f",
+                  margin: 0,
+                  fontSize: "19px",
+                }}
+              >
                 🐥 Expense Reports
               </h3>
 
               <button
                 type="button"
                 onClick={closePopup}
-                title="Close reports"
-                aria-label="Close reports"
+                aria-label="Close expense reports"
+                title="Close"
                 style={{
-                  border: "none",
-                  background: "#fff1d2",
-                  color: "#795719",
+                  background: "#fff0c7",
+                  color: "#694819",
+                  border: "1px solid #e8cf8e",
                   borderRadius: "50%",
-                  width: "32px",
-                  height: "32px",
-                  minWidth: "32px",
-                  fontSize: "20px",
+                  width: "36px",
+                  height: "36px",
+                  minWidth: "36px",
+                  padding: 0,
+                  fontSize: "27px",
+                  fontWeight: 500,
+                  lineHeight: 1,
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
+                  flexShrink: 0,
                 }}
               >
-                <X size={18} />
+                ×
               </button>
             </div>
 
-            <p style={{
-              fontSize: "12px",
-              color: "#8a7659",
-              marginTop: "8px",
-            }}>
+            <p
+              style={{
+                fontSize: "12px",
+                color: "#8a7659",
+                marginTop: "10px",
+              }}
+            >
               Download your farm expenses.
             </p>
 
             {/* FROM DATE */}
-            <label style={{
-              display: "block",
-              marginTop: "15px",
-            }}>
+            <label
+              style={{
+                display: "block",
+                marginTop: "15px",
+              }}
+            >
               <span style={{ fontSize: "13px" }}>
                 From date
               </span>
@@ -389,7 +401,7 @@ export default function ReportExport({
                 style={{
                   display: "block",
                   width: "100%",
-                  padding: "9px",
+                  padding: "10px",
                   marginTop: "5px",
                   border: "1px solid #e8dfc8",
                   borderRadius: "8px",
@@ -399,10 +411,12 @@ export default function ReportExport({
             </label>
 
             {/* TO DATE */}
-            <label style={{
-              display: "block",
-              marginTop: "12px",
-            }}>
+            <label
+              style={{
+                display: "block",
+                marginTop: "12px",
+              }}
+            >
               <span style={{ fontSize: "13px" }}>
                 To date
               </span>
@@ -417,7 +431,7 @@ export default function ReportExport({
                 style={{
                   display: "block",
                   width: "100%",
-                  padding: "9px",
+                  padding: "10px",
                   marginTop: "5px",
                   border: "1px solid #e8dfc8",
                   borderRadius: "8px",
@@ -426,15 +440,17 @@ export default function ReportExport({
               />
             </label>
 
-            {/* EXPENSE SUMMARY */}
-            <div style={{
-              background: "#fff5d9",
-              padding: "12px",
-              borderRadius: "9px",
-              marginTop: "15px",
-              fontSize: "13px",
-              color: "#72501c",
-            }}>
+            {/* SUMMARY */}
+            <div
+              style={{
+                background: "#fff5d9",
+                padding: "12px",
+                borderRadius: "9px",
+                marginTop: "15px",
+                fontSize: "13px",
+                color: "#72501c",
+              }}
+            >
               <strong>
                 {records.length} transactions
               </strong>
@@ -445,16 +461,18 @@ export default function ReportExport({
             </div>
 
             {error && (
-              <p style={{
-                color: "#b64c3d",
-                fontSize: "12px",
-                marginTop: "10px",
-              }}>
+              <p
+                style={{
+                  color: "#b64c3d",
+                  fontSize: "12px",
+                  marginTop: "10px",
+                }}
+              >
                 {error}
               </p>
             )}
 
-            {/* EXCEL */}
+            {/* DOWNLOAD OPTIONS */}
             <button
               type="button"
               onClick={downloadExcel}
@@ -463,7 +481,6 @@ export default function ReportExport({
               📗 Download Excel (.xlsx)
             </button>
 
-            {/* PDF */}
             <button
               type="button"
               onClick={downloadPDF}
@@ -472,7 +489,6 @@ export default function ReportExport({
               📕 Download PDF (.pdf)
             </button>
 
-            {/* CSV */}
             <button
               type="button"
               onClick={downloadCSV}
@@ -491,7 +507,7 @@ export default function ReportExport({
               }}
               style={{
                 width: "100%",
-                padding: "9px",
+                padding: "10px",
                 marginTop: "10px",
                 background: "transparent",
                 border: "1px solid #eee4ca",
